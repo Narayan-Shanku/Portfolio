@@ -1,29 +1,49 @@
 ---
 import { site } from "../data/site";
-const id = site.gaMeasurementId;
-// Only load in production builds, and only when an ID is configured.
-const enabled = Boolean(id) && import.meta.env.PROD;
+const gtmId = site.gtmId;
+const gaId = gtmId ? "" : site.gaMeasurementId;
+// Only load in production builds (not `npm run dev`), and only when an ID is configured.
+const prod = import.meta.env.PROD;
 ---
-{enabled && (
+{prod && gtmId && (
+  <script is:inline define:vars={{ gtmId }}>
+    (function (w, d) {
+      if (w.__analyticsInit) return;
+      w.__analyticsInit = true;
+      // Respect Global Privacy Control / Do Not Track: load nothing.
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+      w.dataLayer = w.dataLayer || [];
+      w.gtag = function () { w.dataLayer.push(arguments); };
+      // Official GTM bootstrap: the gtm.js event is what starts the container.
+      w.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      var s = d.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gtmId);
+      d.head.appendChild(s);
+      // Page changes use history.pushState (View Transitions). GA4's enhanced measurement
+      // ("page changes based on browser history events") counts these automatically.
+      // This event is also available as a GTM custom-event trigger if you need it.
+      d.addEventListener("astro:page-load", function () {
+        w.dataLayer.push({ event: "astro_page_view", page_path: location.pathname, page_title: d.title });
+      });
+    })(window, document);
+  </script>
+)}
+{prod && gaId && (
   <>
-    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
-    <script is:inline define:vars={{ id }}>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+    <script is:inline define:vars={{ id: gaId }}>
       (function () {
-        if (window.__gaInit) return;
-        window.__gaInit = true;
-        // Respect Global Privacy Control / Do Not Track: no tracking at all.
+        if (window.__analyticsInit) return;
+        window.__analyticsInit = true;
         if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
         window.gtag("js", new Date());
-        // Page views are sent manually below, because View Transitions swap pages without a full reload.
-        window.gtag("config", id, { send_page_view: false, anonymize_ip: true });
+        // Page views are sent manually, because View Transitions swap pages without a full reload.
+        window.gtag("config", id, { send_page_view: false });
         document.addEventListener("astro:page-load", function () {
-          window.gtag("event", "page_view", {
-            page_location: location.href,
-            page_path: location.pathname,
-            page_title: document.title,
-          });
+          window.gtag("event", "page_view", { page_location: location.href, page_path: location.pathname, page_title: document.title });
         });
       })();
     </script>

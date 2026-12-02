@@ -15,8 +15,10 @@ export const site = {
     "Narayan Shanku is an AI engineer and forward deployed engineer who ships LLM systems into real workflows, end to end, from first conversation to production metrics.",
   // Shown in the hero status pill. Keep it short and true.
   status: "Open to AI Engineer / FDE roles · 2026",
-  // Google Analytics 4 Measurement ID, e.g. "G-ABC123XYZ". Leave empty to disable analytics.
-  // Find it in GA: Admin → Data streams → your web stream → Measurement ID.
+  // Analytics. Set ONE of these; leave both empty to disable.
+  // Google Tag Manager container ID ("GTM-…"). GA4 is then configured inside GTM.
+  gtmId: "GTM-TTL3XXVK",
+  // Or a direct GA4 Measurement ID ("G-…"), from GA: Admin → Data streams → your stream.
   gaMeasurementId: "",
   // Google Apps Script endpoint used by the contact form.
   contactEndpoint:
