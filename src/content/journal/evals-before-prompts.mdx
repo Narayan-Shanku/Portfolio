@@ -1,0 +1,43 @@
+---
+title: "Write the eval before the prompt"
+description: "A tiny, dependency-free pattern for testing LLM features the same way you test code."
+date: 2026-11-24
+kind: til
+tags: ["evals", "llm", "python"]
+---
+
+The fastest way I’ve found to stop arguing about prompt quality: write a handful of test cases from real inputs *first*, then iterate on the prompt until they pass.
+
+```python
+# evals.py: the smallest useful eval harness
+import json
+from dataclasses import dataclass
+from typing import Callable
+
+@dataclass
+class Case:
+    input: str
+    must_include: list[str]
+    must_not_include: list[str] = ()
+
+def run(cases: list[Case], system: Callable[[str], str]) -> float:
+    passed = 0
+    for c in cases:
+        out = system(c.input).lower()
+        ok = all(k.lower() in out for k in c.must_include) and not any(
+            k.lower() in out for k in c.must_not_include
+        )
+        passed += ok
+        print(("PASS" if ok else "FAIL"), "|", c.input[:60])
+    score = passed / len(cases)
+    print(json.dumps({"score": round(score, 2), "n": len(cases)}))
+    return score
+```
+
+## What this buys you
+
+1. **A definition of done.** The prompt is good when the score clears the bar, not when it “feels better”.
+2. **Regression safety.** Swap models or edit the prompt, rerun, compare.
+3. **A conversation tool.** Stakeholders can add cases in plain language. That is half of forward deployed work.
+
+String matching is crude. It is also enough to start, and you can graduate to model-graded checks once the cheap ones pass.

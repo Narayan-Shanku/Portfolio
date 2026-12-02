@@ -1,0 +1,74 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts, allTags, kindLabel } from "../../lib/journal";
+
+const posts = await getPosts();
+const tags = allTags(posts);
+const kinds = Object.entries(kindLabel).filter(([k]) => posts.some((p) => p.data.kind === k));
+---
+
+<Base title="Journal" description="Build logs, TILs and essays from Narayan Shanku's path into AI engineering and forward deployed work.">
+  <section class="mx-auto max-w-6xl px-4 pb-8 pt-16 sm:px-6 sm:pt-20">
+    <p class="label mb-3"><span class="text-accent">~/</span>journal</p>
+    <h1 class="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Technical journal</h1>
+    <p class="mt-4 max-w-2xl text-lg text-muted text-pretty">
+      Notes from building and shipping AI systems: what worked, what broke, and what I learned. Subscribe via
+      <a href="/rss.xml" class="link-underline text-fg">RSS</a>.
+    </p>
+
+    <div class="mt-10 flex flex-col gap-4">
+      <label class="relative block max-w-md">
+        <span class="sr-only">Search entries</span>
+        <input data-search type="search" placeholder="Search entries…" class="w-full rounded-lg border border-line bg-elev px-3.5 py-2.5 pl-9 text-sm outline-none transition placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25" />
+        <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </label>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by type">
+        <button data-kind-filter="" aria-pressed="true" class="chip cursor-pointer aria-pressed:border-fg aria-pressed:text-fg">All · {posts.length}</button>
+        {kinds.map(([k, label]) => (
+          <button data-kind-filter={k} aria-pressed="false" class="chip cursor-pointer aria-pressed:border-fg aria-pressed:text-fg">{label}</button>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        {tags.map(([t, n]) => <a href={`/journal/tags/${t}`} class="chip hover:border-accent hover:text-accent">#{t} <span class="text-faint">{n}</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 sm:px-6">
+    <ul data-list class="border-b border-line">
+      {posts.map((post) => <PostRow post={post} />)}
+    </ul>
+    <p data-empty hidden class="py-16 text-center text-muted">No entries match. Try another search.</p>
+  </section>
+</Base>
+
+<script>
+  function initFilter() {
+    const list = document.querySelector<HTMLUListElement>("[data-list]");
+    if (!list) return;
+    const search = document.querySelector<HTMLInputElement>("[data-search]")!;
+    const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-kind-filter]")];
+    let kind = "";
+    const apply = () => {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      list.querySelectorAll<HTMLLIElement>("li").forEach((li) => {
+        const ok = (!kind || li.dataset.kind === kind) && (!q || li.textContent!.toLowerCase().includes(q));
+        li.hidden = !ok;
+        if (ok) shown++;
+      });
+      empty.hidden = shown > 0;
+    };
+    search.addEventListener("input", apply);
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        kind = b.dataset.kindFilter ?? "";
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        apply();
+      }),
+    );
+  }
+  document.addEventListener("astro:page-load", initFilter);
+</script>
