@@ -207,3 +207,47 @@ export const experience = [
     tags: [".NET", "APIs", "SQL", "EF Core", "UAT"],
   },
 ];
+
+/**
+ * The /now page (https://nownownow.com/about). Update it every month or so.
+ * Keep each item short and true.
+ */
+export const now = {
+  updated: "2026-12-02",
+  sections: [
+    {
+      title: "Building",
+      items: [
+        "This site and its journal, as a place to log what I build and learn in public.",
+        "Small LLM prototypes with evals written first, so I can tell whether a change actually helped.",
+      ],
+    },
+    {
+      title: "Learning",
+      items: [
+        "Retrieval, tool use and agent patterns, and how they fail in production.",
+        "Eval design: turning a fuzzy “is this answer good?” into checks that run in CI.",
+      ],
+    },
+    {
+      title: "Finishing",
+      items: ["MS in Information Systems at the University of Cincinnati, graduating December 2026."],
+    },
+    {
+      title: "Looking for",
+      items: [
+        "AI Engineer and Forward Deployed Engineer roles where I can sit close to customers and ship.",
+      ],
+    },
+  ],
+};
+
+/** Education shown on /resume. */
+export const education = [
+  {
+    degree: "MS, Information Systems",
+    org: "University of Cincinnati",
+    period: "Expected Dec 2026",
+    detail: "Generative AI · Data warehousing & BI · Big data integration · Data mining · Data visualization",
+  },
+];

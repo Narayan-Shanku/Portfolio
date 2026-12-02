@@ -1,0 +1,202 @@
+---
+import { getPosts, kindLabel } from "../lib/journal";
+import { site } from "../data/site";
+
+const posts = await getPosts();
+const items = [
+  { group: "Pages", title: "Home", href: "/", hint: "/" },
+  { group: "Pages", title: "Selected work", href: "/#work", hint: "/#work" },
+  { group: "Pages", title: "Approach", href: "/#approach", hint: "/#approach" },
+  { group: "Pages", title: "Journal", href: "/journal", hint: "/journal" },
+  { group: "Pages", title: "Now", href: "/now", hint: "/now" },
+  { group: "Pages", title: "Résumé", href: "/resume", hint: "/resume" },
+  { group: "Pages", title: "Contact", href: "/#contact", hint: "/#contact" },
+  ...posts.map((p) => ({ group: "Journal", title: p.data.title, href: `/journal/${p.id}`, hint: kindLabel[p.data.kind] })),
+  { group: "Actions", title: "Toggle dark / light theme", action: "theme", hint: "⇧T" },
+  { group: "Actions", title: "Copy email address", action: "email", hint: site.email },
+  { group: "Actions", title: "Open GitHub", href: "https://github.com/Narayan-Shanku", hint: "↗" },
+  { group: "Actions", title: "Open LinkedIn", href: "https://www.linkedin.com/in/narayan-shanku/", hint: "↗" },
+];
+---
+
+<dialog
+  id="cmdk"
+  aria-label="Command palette"
+  class="m-0 mx-auto mt-[12vh] w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line-strong bg-elev p-0 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+>
+  <div class="flex items-center gap-3 border-b border-line px-4">
+    <svg class="size-4 shrink-0 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <input
+      data-cmdk-input
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="cmdk-list"
+      aria-autocomplete="list"
+      placeholder="Search pages, posts and full text…"
+      class="h-14 w-full bg-transparent text-[0.98rem] outline-none placeholder:text-faint"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <kbd class="chip !rounded-md !px-1.5">esc</kbd>
+  </div>
+  <ul id="cmdk-list" data-cmdk-list role="listbox" class="max-h-[min(60vh,28rem)] overflow-y-auto p-2"></ul>
+  <div class="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[0.7rem] text-faint">
+    <span>↑↓ navigate · ↵ open</span>
+    <span data-cmdk-status></span>
+  </div>
+  <script type="application/json" data-cmdk-items set:html={JSON.stringify(items)} />
+</dialog>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+
+  type Item = { group: string; title: string; href?: string; action?: string; hint?: string; excerpt?: string };
+  let pagefind: any = null;
+  let pagefindTried = false;
+
+  async function loadPagefind() {
+    if (pagefindTried) return pagefind;
+    pagefindTried = true;
+    try {
+      const path = "/pagefind/pagefind.js";
+      pagefind = await import(/* @vite-ignore */ path);
+      await pagefind.options?.({ excerptLength: 18 });
+    } catch {
+      pagefind = null; // not available in `astro dev`, only after a build
+    }
+    return pagefind;
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  function setup() {
+    const dlg = document.getElementById("cmdk") as HTMLDialogElement | null;
+    if (!dlg || dlg.dataset.bound) return;
+    dlg.dataset.bound = "1";
+    const input = dlg.querySelector<HTMLInputElement>("[data-cmdk-input]")!;
+    const list = dlg.querySelector<HTMLUListElement>("[data-cmdk-list]")!;
+    const status = dlg.querySelector<HTMLElement>("[data-cmdk-status]")!;
+    const base: Item[] = JSON.parse(dlg.querySelector("[data-cmdk-items]")!.textContent!);
+    let results: Item[] = base;
+    let active = 0;
+    let seq = 0;
+
+    const render = () => {
+      let html = "";
+      let last = "";
+      results.forEach((it, i) => {
+        if (it.group !== last) {
+          html += `<li role="presentation" class="label px-3 pb-1.5 pt-3">${esc(it.group)}</li>`;
+          last = it.group;
+        }
+        html += `<li id="cmdk-${i}" role="option" aria-selected="${i === active}" data-i="${i}"
+          class="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-sm aria-selected:bg-sunken aria-selected:text-fg">
+          <span class="min-w-0"><span class="block truncate font-medium">${esc(it.title)}</span>${
+            it.excerpt ? `<span class="mt-0.5 block truncate text-xs text-muted [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-accent">${it.excerpt}</span>` : ""
+          }</span>
+          <span class="shrink-0 font-mono text-[0.7rem] text-faint">${esc(it.hint ?? "")}</span></li>`;
+      });
+      list.innerHTML = html || `<li class="px-3 py-8 text-center text-sm text-muted">No results.</li>`;
+      input.setAttribute("aria-activedescendant", results.length ? `cmdk-${active}` : "");
+      list.querySelector(`[aria-selected="true"]`)?.scrollIntoView({ block: "nearest" });
+    };
+
+    const search = async () => {
+      const q = input.value.trim().toLowerCase();
+      const mine = ++seq;
+      active = 0;
+      const local = q ? base.filter((it) => (it.title + " " + (it.hint ?? "")).toLowerCase().includes(q)) : base;
+      results = local;
+      status.textContent = "";
+      render();
+      if (q.length < 2) return;
+      const pf = await loadPagefind();
+      if (!pf || mine !== seq) return;
+      const res = await pf.search(q);
+      const data = await Promise.all(res.results.slice(0, 6).map((r: any) => r.data()));
+      if (mine !== seq) return;
+      const seen = new Set(local.map((l) => l.href));
+      const full: Item[] = data
+        .map((d: any) => ({ group: "Full-text matches", title: d.meta?.title ?? d.url, href: d.url.replace(/\/$/, ""), excerpt: d.excerpt, hint: "" }))
+        .filter((d: Item) => !seen.has(d.href));
+      results = [...local, ...full];
+      status.textContent = `${res.results.length} full-text match${res.results.length === 1 ? "" : "es"}`;
+      render();
+    };
+
+    const run = (it?: Item) => {
+      if (!it) return;
+      dlg.close();
+      if (it.action === "theme") {
+        (document.querySelector("[data-theme-toggle]") as HTMLButtonElement)?.click();
+      } else if (it.action === "email") {
+        navigator.clipboard?.writeText(base.find((b) => b.action === "email")!.hint!);
+      } else if (it.href?.startsWith("http")) {
+        window.open(it.href, "_blank", "noopener");
+      } else if (it.href) {
+        navigate(it.href);
+      }
+    };
+
+    input.addEventListener("input", search);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!results.length) return;
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length;
+        render();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        run(results[active]);
+      }
+    });
+    list.addEventListener("mousemove", (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
+      if (li && Number(li.dataset.i) !== active) {
+        active = Number(li.dataset.i);
+        render();
+      }
+    });
+    list.addEventListener("click", (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
+      if (li) run(results[Number(li.dataset.i)]);
+    });
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener("close", () => {
+      input.value = "";
+      results = base;
+      active = 0;
+    });
+
+    (window as any).__openCmdk = () => {
+      if (dlg.open) return;
+      results = base;
+      active = 0;
+      render();
+      dlg.showModal();
+      input.focus();
+      loadPagefind();
+    };
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    setup();
+    document.querySelectorAll<HTMLElement>("[data-cmdk-open]").forEach((b) => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = "1";
+      b.addEventListener("click", () => (window as any).__openCmdk?.());
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    const typing = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+      e.preventDefault();
+      (window as any).__openCmdk?.();
+    }
+  });
+</script>

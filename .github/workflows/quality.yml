@@ -1,0 +1,37 @@
+name: Quality checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      # Broken internal links fail the build. External links are checked but only reported.
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir "${{ github.workspace }}/dist" --exclude-path dist/pagefind 'dist/**/*.html'
+          fail: true
+      - name: Check external links (report only)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-retries 2 --accept 200,204,206,301,302,403,429,999 --exclude-path dist/pagefind 'dist/**/*.html'
+          fail: false
+
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.16.1 autorun

@@ -28,3 +28,8 @@ export function allTags(posts: Post[]): [string, number][] {
   posts.forEach((p) => p.data.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1)));
   return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+export function seriesOf(posts: Post[], name?: string): Post[] {
+  if (!name) return [];
+  return posts.filter((p) => p.data.series === name).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+}

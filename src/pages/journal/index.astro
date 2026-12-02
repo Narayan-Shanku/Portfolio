@@ -37,7 +37,7 @@ const kinds = Object.entries(kindLabel).filter(([k]) => posts.some((p) => p.data
 
   <section class="mx-auto max-w-6xl px-4 sm:px-6">
     <ul data-list class="border-b border-line">
-      {posts.map((post) => <PostRow post={post} />)}
+      {posts.map((post) => <PostRow post={post} level={2} />)}
     </ul>
     <p data-empty hidden class="py-16 text-center text-muted">No entries match. Try another search.</p>
   </section>

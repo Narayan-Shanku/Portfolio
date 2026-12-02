@@ -13,6 +13,8 @@ const journal = defineCollection({
     kind: z.enum(["log", "til", "essay", "build"]).default("log"),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    // Posts sharing the same series name are linked together, ordered by date.
+    series: z.string().optional(),
   }),
 });
 

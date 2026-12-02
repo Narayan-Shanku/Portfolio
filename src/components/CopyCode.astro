@@ -1,0 +1,38 @@
+<script>
+  function addCopyButtons() {
+    document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+      if (pre.parentElement?.dataset.codeWrap) return;
+      const wrap = document.createElement("div");
+      wrap.dataset.codeWrap = "1";
+      wrap.className = "group relative";
+      pre.replaceWith(wrap);
+      wrap.appendChild(pre);
+      const lang = pre.dataset.language;
+      const bar = document.createElement("div");
+      bar.className = "absolute right-2 top-2 flex items-center gap-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100";
+      if (lang && lang !== "plaintext") {
+        const tag = document.createElement("span");
+        tag.className = "font-mono text-[0.68rem] uppercase tracking-wider text-faint";
+        tag.textContent = lang;
+        bar.appendChild(tag);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rounded-md border border-line bg-elev px-2 py-1 font-mono text-[0.7rem] text-muted hover:text-fg";
+      btn.textContent = "Copy";
+      btn.setAttribute("aria-label", "Copy code to clipboard");
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = "Copied";
+        } catch {
+          btn.textContent = "Failed";
+        }
+        setTimeout(() => (btn.textContent = "Copy"), 1600);
+      });
+      bar.appendChild(btn);
+      wrap.appendChild(bar);
+    });
+  }
+  document.addEventListener("astro:page-load", addCopyButtons);
+</script>

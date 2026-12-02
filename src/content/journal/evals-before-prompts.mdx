@@ -34,6 +34,10 @@ def run(cases: list[Case], system: Callable[[str], str]) -> float:
     return score
 ```
 
+<Callout type="tip" title="Start with ten cases">
+Pull them from real inputs: tickets, emails, queries. Ten real cases beat a hundred synthetic ones for finding the failures that matter.
+</Callout>
+
 ## What this buys you
 
 1. **A definition of done.** The prompt is good when the score clears the bar, not when it “feels better”.

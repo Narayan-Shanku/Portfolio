@@ -1,0 +1,14 @@
+---
+// Usage in .mdx posts (no import needed): <Callout type="tip" title="Optional title">Body</Callout>
+interface Props { type?: "note" | "tip" | "warning"; title?: string }
+const { type = "note", title } = Astro.props;
+const styles = {
+  note: { label: "Note", cls: "border-line-strong", dot: "bg-faint" },
+  tip: { label: "Tip", cls: "border-ok/50", dot: "bg-ok" },
+  warning: { label: "Warning", cls: "border-accent/60", dot: "bg-accent" },
+}[type];
+---
+<aside class:list={["not-prose my-7 rounded-xl border bg-elev px-5 py-4", styles.cls]} role="note">
+  <p class="label mb-1.5 flex items-center gap-2 !text-fg"><span class:list={["size-1.5 rounded-full", styles.dot]}></span>{title ?? styles.label}</p>
+  <div class="text-[0.98rem] leading-relaxed text-muted [&_a]:text-fg [&_a]:underline [&_code]:font-mono [&_code]:text-[0.88em] [&_p+p]:mt-3"><slot /></div>
+</aside>
