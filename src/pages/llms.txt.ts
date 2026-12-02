@@ -1,10 +1,11 @@
+import { url } from "../lib/url";
 import type { APIContext } from "astro";
 import { getPosts } from "../lib/journal";
 import { site, hero, projects, toolbox, socials } from "../data/site";
 
 // A plain-text summary of the site for LLM agents and crawlers (https://llmstxt.org).
 export async function GET(context: APIContext) {
-  const base = context.site!.toString().replace(/\/$/, "");
+  const base = new URL(url("/"), context.site).toString().replace(/\/$/, "");
   const posts = await getPosts();
   const body = `# ${site.name}
 

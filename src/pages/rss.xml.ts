@@ -1,3 +1,4 @@
+import { url } from "../lib/url";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { getPosts } from "../lib/journal";
@@ -8,12 +9,12 @@ export async function GET(context: APIContext) {
   return rss({
     title: `${site.name} · Journal`,
     description: "Build logs, TILs and essays on AI engineering and forward deployed work.",
-    site: context.site!,
+    site: new URL(url("/"), context.site),
     items: posts.map((p) => ({
       title: p.data.title,
       description: p.data.description,
       pubDate: p.data.date,
-      link: `/journal/${p.id}/`,
+      link: url(`/journal/${p.id}/`),
       categories: p.data.tags,
     })),
   });
