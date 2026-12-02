@@ -1,0 +1,31 @@
+---
+import { site } from "../data/site";
+const id = site.gaMeasurementId;
+// Only load in production builds, and only when an ID is configured.
+const enabled = Boolean(id) && import.meta.env.PROD;
+---
+{enabled && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
+    <script is:inline define:vars={{ id }}>
+      (function () {
+        if (window.__gaInit) return;
+        window.__gaInit = true;
+        // Respect Global Privacy Control / Do Not Track: no tracking at all.
+        if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        // Page views are sent manually below, because View Transitions swap pages without a full reload.
+        window.gtag("config", id, { send_page_view: false, anonymize_ip: true });
+        document.addEventListener("astro:page-load", function () {
+          window.gtag("event", "page_view", {
+            page_location: location.href,
+            page_path: location.pathname,
+            page_title: document.title,
+          });
+        });
+      })();
+    </script>
+  </>
+)}

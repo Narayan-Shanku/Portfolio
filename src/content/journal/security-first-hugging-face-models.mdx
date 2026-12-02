@@ -1,0 +1,126 @@
+---
+title: "Security first, then the model: vetting Hugging Face models before they touch my machine"
+description: "Downloading an open model can mean running a stranger's code. Here's the lightweight, security-first checklist I use before loading anything locally."
+date: 2026-12-02
+kind: essay
+tags: ["security", "llm", "hugging-face", "mlops"]
+draft: true
+---
+
+Open models are one `from_pretrained()` away. That convenience hides something easy to forget: **loading a model file can execute code**. As more teams run models locally, on laptops, in notebooks, inside CI, a model repo is turning into a supply-chain entry point, just like an npm package or a Docker image.
+
+So should you think about security first, or build first and hunt for problems later?
+
+My answer: **security first at the boundary, speed everywhere inside it.** A few cheap checks before a model touches your machine, then iterate freely on prompts, evals and product.
+
+## Why a model can be an attack vector
+
+There are five distinct risks, and they need different defenses.
+
+1. **Code execution on load.** Many older checkpoints (`.bin`, `.pt`, `.pth`, `.ckpt`, `.pkl`) are Python pickles. Unpickling can run arbitrary code: the moment you load the file, the payload runs with *your* permissions.
+2. **`trust_remote_code=True`.** Some repos ship custom Python modeling files. This flag tells the library to import and run them. It is exactly what it sounds like.
+3. **Parser bugs in "safe" formats.** Formats like safetensors and GGUF store data, not code, which removes the biggest risk. But they are still parsed by native code, and parsers can have vulnerabilities. Safer is not the same as safe.
+4. **Backdoored behavior.** Weights can be fine-tuned to behave normally until a trigger phrase appears. No file scanner catches this, because the file is perfectly valid.
+5. **The application layer.** Once the model can call tools, read files or hit APIs, prompt injection turns any text it reads into a possible instruction. This is where the real damage happens in agentic systems.
+
+<Callout type="warning" title="The one-line version">
+If a model file is a pickle and you didn't produce it, loading it is equivalent to running an untrusted script.
+</Callout>
+
+## My pre-flight checklist
+
+Before downloading anything, I run through this. It takes about five minutes.
+
+| Gate | What I check | Why |
+| --- | --- | --- |
+| Format | Weights in `.safetensors` (or GGUF for llama.cpp). No pickle files needed. | Removes code execution on load |
+| Remote code | Does it require `trust_remote_code`? If yes, read every `.py` file or pick another model. | Custom code runs with your permissions |
+| Publisher | Official org or a known maintainer? Account age, other repos, downloads, community discussion. | Typosquatting and lookalike repos exist |
+| Hub scan | The security scan results shown on each file in the repo's file view. | A cheap first filter, not a guarantee |
+| Pin | Download a specific **commit hash**, not `main`. | A repo can change after you vetted it |
+| License | Allowed for my use case? | Not security, but it blocks deployments just as hard |
+
+## Loading defensively
+
+Here is the pattern I use: list the files first, refuse pickles, pin the revision, and only pull what is needed.
+
+```python
+from huggingface_hub import HfApi, snapshot_download
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+REPO = "org/model-name"
+PICKLE_EXTS = (".bin", ".pt", ".pth", ".ckpt", ".pkl", ".pickle")
+
+info = HfApi().model_info(REPO)
+files = [s.rfilename for s in info.siblings]
+
+if not any(f.endswith(".safetensors") for f in files):
+    raise SystemExit("No safetensors weights. Not loading.")
+pickles = [f for f in files if f.endswith(PICKLE_EXTS)]
+if pickles:
+    print(f"Ignoring {len(pickles)} pickle file(s): {pickles}")
+if any(f.endswith(".py") for f in files):
+    print("Repo ships Python files. Review them before going further.")
+
+# Pin the exact commit I reviewed, and skip pickle files entirely.
+path = snapshot_download(
+    REPO,
+    revision=info.sha,
+    allow_patterns=["*.safetensors", "*.json", "tokenizer*", "*.model", "*.txt"],
+)
+
+tok = AutoTokenizer.from_pretrained(path)
+model = AutoModelForCausalLM.from_pretrained(
+    path,
+    use_safetensors=True,
+    trust_remote_code=False,
+)
+print(f"Loaded {REPO} @ {info.sha[:7]} with {len(files)} files reviewed")
+```
+
+Record `info.sha` alongside your experiment results. That way "which model did we evaluate?" has an exact answer.
+
+If you ever have to open a raw PyTorch checkpoint, use `torch.load(path, weights_only=True)`, which refuses to unpickle arbitrary objects. It is the default in recent PyTorch versions; set it explicitly anyway, so older environments can't silently fall back.
+
+## Sandbox the first run
+
+For anything new, the first load happens in a box with nothing worth stealing and no way to phone home:
+
+```bash
+docker run --rm -it \
+  --network none \
+  --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges \
+  --user 1000:1000 \
+  -v "$PWD/models:/models:ro" \
+  my-inference-image python run_eval.py
+```
+
+No network means a malicious payload can't exfiltrate anything. Read-only mounts mean it can't tamper with your files. If the model behaves, *then* it graduates to a normal environment.
+
+## What scanning can't catch
+
+File checks stop the loud attacks. They do nothing about a model that has been trained to misbehave, or about an agent that obeys instructions hidden in a web page. For those, the defenses are the same ones I use for quality:
+
+- **Evals before trust.** Run the model against your own test cases, including adversarial ones, before it goes near real data. I wrote about this in [Write the eval before the prompt](/journal/evals-before-prompts).
+- **Least privilege for tools.** An agent that only needs to read a ticket should not have write access to the database. Scope every tool as if the model will eventually be tricked into misusing it.
+- **Human approval for irreversible actions.** Sending emails, moving money and deleting records go through a confirmation step.
+- **Log everything.** Inputs, tool calls, outputs. You can't investigate what you didn't record.
+
+## Where security-first goes too far
+
+Security-first does not mean a month-long threat model before writing a line of code. For a weekend prototype on public data, the checklist above is enough. The bar rises with what the system can touch: customer data, credentials, production write access.
+
+That proportionality is the real skill. The checks at the boundary are cheap and non-negotiable. Everything else scales with risk.
+
+## Takeaways
+
+- Treat a model download like a dependency install: check the source, pin the version, prefer formats that can't execute code.
+- Never set `trust_remote_code=True` on code you haven't read.
+- Sandbox the first run: no network, read-only, non-root.
+- File scanning handles the loud attacks; evals and least privilege handle the quiet ones.
+
+### Further reading
+
+- [Hugging Face: Pickle scanning and security](https://huggingface.co/docs/hub/security-pickle)
+- [Safetensors documentation](https://huggingface.co/docs/safetensors)

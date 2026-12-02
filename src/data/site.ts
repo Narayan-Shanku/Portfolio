@@ -15,6 +15,9 @@ export const site = {
     "Narayan Shanku is an AI engineer and forward deployed engineer who ships LLM systems into real workflows, end to end, from first conversation to production metrics.",
   // Shown in the hero status pill. Keep it short and true.
   status: "Open to AI Engineer / FDE roles · 2026",
+  // Google Analytics 4 Measurement ID, e.g. "G-ABC123XYZ". Leave empty to disable analytics.
+  // Find it in GA: Admin → Data streams → your web stream → Measurement ID.
+  gaMeasurementId: "",
   // Google Apps Script endpoint used by the contact form.
   contactEndpoint:
     "https://script.google.com/macros/s/AKfycbywUaV9Sjscf6Gi0uw1q0ZB8bZIyVNnbfHElcvpl3Vmb62zzY_BtoYTS75ulPujwMPT/exec",
