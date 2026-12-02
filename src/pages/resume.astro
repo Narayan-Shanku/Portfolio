@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/url";
 import Base from "../layouts/Base.astro";
 import { site, socials, experience, education, projects, toolbox } from "../data/site";
 const links = socials.filter((s) => s.label !== "Email");
@@ -7,7 +8,7 @@ const links = socials.filter((s) => s.label !== "Email");
 <Base title="Résumé" description={`Résumé of ${site.name}, ${site.role}.`}>
   <div class="mx-auto max-w-3xl px-4 pt-12 sm:px-6 print:max-w-none print:p-0">
     <div class="mb-10 flex flex-wrap gap-3 print:hidden">
-      <a href={site.resume} download class="inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition hover:bg-accent hover:text-accent-fg">Download PDF</a>
+      <a href={url(site.resume)} download class="inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition hover:bg-accent hover:text-accent-fg">Download PDF</a>
       <button type="button" data-print class="rounded-lg border border-line-strong px-4 py-2.5 text-sm font-medium transition hover:border-fg">Print this page</button>
     </div>
 

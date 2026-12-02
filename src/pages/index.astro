@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/url";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import SectionHeading from "../components/SectionHeading.astro";
@@ -34,10 +35,10 @@ const more = projects.filter((p) => !p.featured);
           <a href="#work" class="inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition hover:bg-accent hover:text-accent-fg">
             See the work <span aria-hidden="true">→</span>
           </a>
-          <a href="/journal" class="inline-flex items-center gap-2 rounded-lg border border-line-strong px-4 py-2.5 text-sm font-medium transition hover:border-fg">
+          <a href={url("/journal")} class="inline-flex items-center gap-2 rounded-lg border border-line-strong px-4 py-2.5 text-sm font-medium transition hover:border-fg">
             Read the journal
           </a>
-          <a href="/resume" class="px-2 py-2.5 text-sm font-medium text-muted link-underline hover:text-fg">Résumé</a>
+          <a href={url("/resume")} class="px-2 py-2.5 text-sm font-medium text-muted link-underline hover:text-fg">Résumé</a>
         </div>
       </div>
 
@@ -208,7 +209,7 @@ const more = projects.filter((p) => !p.featured);
         title="Learning in public."
         lede="Build logs, TILs and notes from the road to AI engineering. Written here first, not on someone else's platform."
       />
-      <a href="/journal" class="mb-10 text-sm font-medium link-underline">All entries →</a>
+      <a href={url("/journal")} class="mb-10 text-sm font-medium link-underline">All entries →</a>
     </div>
     <ul class="border-b border-line">
       {latest.map((post) => <PostRow post={post} />)}

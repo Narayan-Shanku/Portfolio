@@ -1,17 +1,18 @@
 ---
+import { url } from "../lib/url";
 import { getPosts, kindLabel } from "../lib/journal";
 import { site } from "../data/site";
 
 const posts = await getPosts();
 const items = [
-  { group: "Pages", title: "Home", href: "/", hint: "/" },
-  { group: "Pages", title: "Selected work", href: "/#work", hint: "/#work" },
-  { group: "Pages", title: "Approach", href: "/#approach", hint: "/#approach" },
-  { group: "Pages", title: "Journal", href: "/journal", hint: "/journal" },
-  { group: "Pages", title: "Now", href: "/now", hint: "/now" },
-  { group: "Pages", title: "Résumé", href: "/resume", hint: "/resume" },
-  { group: "Pages", title: "Contact", href: "/#contact", hint: "/#contact" },
-  ...posts.map((p) => ({ group: "Journal", title: p.data.title, href: `/journal/${p.id}`, hint: kindLabel[p.data.kind] })),
+  { group: "Pages", title: "Home", href: url("/"), hint: "/" },
+  { group: "Pages", title: "Selected work", href: url("/#work"), hint: "/#work" },
+  { group: "Pages", title: "Approach", href: url("/#approach"), hint: "/#approach" },
+  { group: "Pages", title: "Journal", href: url("/journal"), hint: "/journal" },
+  { group: "Pages", title: "Now", href: url("/now"), hint: "/now" },
+  { group: "Pages", title: "Résumé", href: url("/resume"), hint: "/resume" },
+  { group: "Pages", title: "Contact", href: url("/#contact"), hint: "/#contact" },
+  ...posts.map((p) => ({ group: "Journal", title: p.data.title, href: url(`/journal/${p.id}`), hint: kindLabel[p.data.kind] })),
   { group: "Actions", title: "Toggle dark / light theme", action: "theme", hint: "⇧T" },
   { group: "Actions", title: "Copy email address", action: "email", hint: site.email },
   { group: "Actions", title: "Open GitHub", href: "https://github.com/Narayan-Shanku", hint: "↗" },
@@ -21,6 +22,7 @@ const items = [
 
 <dialog
   id="cmdk"
+  data-base={import.meta.env.BASE_URL.replace(/\/$/, "")}
   aria-label="Command palette"
   class="m-0 mx-auto mt-[12vh] w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line-strong bg-elev p-0 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
 >
@@ -59,9 +61,10 @@ const items = [
     if (pagefindTried) return pagefind;
     pagefindTried = true;
     try {
-      const path = "/pagefind/pagefind.js";
+      const base = document.getElementById("cmdk")?.dataset.base ?? "";
+      const path = `${base}/pagefind/pagefind.js`;
       pagefind = await import(/* @vite-ignore */ path);
-      await pagefind.options?.({ excerptLength: 18 });
+      await pagefind.options?.({ excerptLength: 18, baseUrl: `${base}/` });
     } catch {
       pagefind = null; // not available in `astro dev`, only after a build
     }

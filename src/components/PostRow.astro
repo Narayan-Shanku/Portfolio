@@ -1,4 +1,5 @@
 ---
+import { url } from "../lib/url";
 import type { CollectionEntry } from "astro:content";
 import { formatDate, readingTime, kindLabel } from "../lib/journal";
 interface Props { post: CollectionEntry<"journal">; level?: 2 | 3 }
@@ -7,7 +8,7 @@ const H = level === 2 ? "h2" : "h3";
 const { title, description, date, kind, tags } = post.data;
 ---
 <li data-kind={kind} data-tags={tags.join(" ")}>
-  <a href={`/journal/${post.id}`} class="group grid gap-x-8 gap-y-2 border-t border-line py-6 transition sm:grid-cols-[9rem_1fr_auto]">
+  <a href={url(`/journal/${post.id}`)} class="group grid gap-x-8 gap-y-2 border-t border-line py-6 transition sm:grid-cols-[9rem_1fr_auto]">
     <div class="flex items-center gap-3 sm:block">
       <time class="font-mono text-xs text-faint" datetime={date.toISOString()}>{formatDate(date)}</time>
       <p class="label sm:mt-2"><span class="text-accent">●</span> {kindLabel[kind]}</p>
