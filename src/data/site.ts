@@ -17,7 +17,7 @@ export const site = {
   status: "Open to AI Engineer / FDE roles · 2026",
   // Analytics. Set ONE of these; leave both empty to disable.
   // Google Tag Manager container ID ("GTM-…"). GA4 is then configured inside GTM.
-  gtmId: "GTM-TTL3XXVK",
+  gtmId: "GTM-N54MD8RQ",
   // Or a direct GA4 Measurement ID ("G-…"), from GA: Admin → Data streams → your stream.
   gaMeasurementId: "",
   // Google Apps Script endpoint used by the contact form.
