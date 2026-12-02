@@ -1,0 +1,26 @@
+---
+import Base from "../../../layouts/Base.astro";
+import PostRow from "../../../components/PostRow.astro";
+import { getPosts, allTags } from "../../../lib/journal";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return allTags(posts).map(([tag]) => ({
+    params: { tag },
+    props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<Base title={`#${tag}`} description={`Journal entries tagged ${tag}.`}>
+  <section class="mx-auto max-w-6xl px-4 pb-8 pt-16 sm:px-6 sm:pt-20">
+    <a href="/journal" class="label link-underline">← All entries</a>
+    <h1 class="mt-4 text-4xl font-semibold tracking-[-0.04em]">#{tag}</h1>
+    <p class="mt-2 text-muted">{posts.length} {posts.length === 1 ? "entry" : "entries"}</p>
+  </section>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6">
+    <ul class="border-b border-line">{posts.map((post) => <PostRow post={post} />)}</ul>
+  </section>
+</Base>

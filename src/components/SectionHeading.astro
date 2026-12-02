@@ -1,0 +1,9 @@
+---
+interface Props { index: string; eyebrow: string; title: string; lede?: string }
+const { index, eyebrow, title, lede } = Astro.props;
+---
+<div class="mb-10 max-w-2xl" data-reveal>
+  <p class="label mb-3"><span class="text-accent">{index}</span> / {eyebrow}</p>
+  <h2 class="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{title}</h2>
+  {lede && <p class="mt-4 text-lg text-muted text-pretty">{lede}</p>}
+</div>
