@@ -8,7 +8,7 @@ export const site = {
   initials: "NS",
   url: "https://narayanshanku.com",
   role: "AI Engineer · Forward Deployed Engineer",
-  location: "Cincinnati, OH",
+  location: "Dallas–Fort Worth, TX",
   email: "narayan.r.shanku@gmail.com",
   resume: "/images/my-cv.pdf",
   description:
@@ -71,9 +71,9 @@ export const loop = [
 
 /** Short proof points shown under the hero. Keep them factual. */
 export const proof = [
-  { value: "Enterprise", label: ".NET + SQL systems shipped at HCL Technologies" },
-  { value: "120+", label: "students taught in hands-on data labs" },
-  { value: "MS IS", label: "University of Cincinnati, Dec 2026" },
+  { value: "Nucor", label: "AI/ML Analyst on the Emerging AI & Tech team" },
+  { value: "3 yrs", label: "software engineering at HCL Technologies" },
+  { value: "1st place", label: "84.51° Case Competition 2026" },
 ];
 
 export type Project = {
@@ -191,28 +191,66 @@ export const toolbox = [
   },
 ];
 
-export const experience = [
+export type Experience = {
+  role: string;
+  org: string;
+  period: string;
+  location?: string;
+  body: string;
+  tags: string[];
+};
+
+/** Newest first. Mirrors the Experience section on LinkedIn. */
+export const experience: Experience[] = [
   {
-    role: "Graduate Teaching Assistant",
-    org: "University of Cincinnati",
-    period: "Current",
-    body: "Lead hands-on labs for 120+ students, turning messy business problems into clear, repeatable analytical workflows. Most of the job is translation: meeting people where they are and getting them to a working result.",
-    tags: ["Python", "Data analysis", "Excel", "Mentoring"],
+    role: "AI/ML Analyst",
+    org: "Nucor Corporation",
+    period: "Oct 2026 – Present",
+    location: "Irving, TX",
+    body: "Emerging AI & Tech team within Nucor Business Technology, supporting enterprise-wide AI enablement for North America's largest steel producer. Building RAG tools and helping people actually use AI: building it is the easy part, getting it adopted is the real problem.",
+    tags: ["RAG", "LLMs", "AI enablement", "Adoption"],
   },
   {
-    role: "MS, Information Systems",
-    org: "University of Cincinnati",
-    period: "Expected Dec 2026",
-    body: "Depth in data platforms and applied AI for business decisions: Generative AI, data warehousing & BI, big data integration, data mining.",
-    tags: ["Generative AI", "Data warehousing", "Big data", "Data mining"],
+    role: "AI Adoption Consultant",
+    org: "Johnson Investment Counsel",
+    period: "Aug 2026 – Present",
+    location: "Cincinnati, OH",
+    body: "Helping teams bring AI tools into their day-to-day work.",
+    tags: ["AI adoption", "Change management"],
+  },
+  {
+    role: "Software Engineer Intern · Startup Fellow",
+    org: "Next Signal",
+    period: "Jun 2026 – Aug 2026",
+    location: "Cincinnati, OH",
+    body: "Cintrifuse Startup Fellow at a cloud-reliability startup. Owned growth engineering end to end: satellite sites that rank for what customers actually search, intelligent scraping to find them where they already talk, an AI content engine feeding both, and a pipeline turning it all into leads.",
+    tags: ["AI content engine", "Web scraping", "SEO", "Lead pipelines"],
+  },
+  {
+    role: "Graduate Teaching Assistant",
+    org: "University of Cincinnati, Lindner College of Business",
+    period: "Aug 2025 – Aug 2026",
+    location: "Cincinnati, OH",
+    body: "Led hands-on labs for 120+ students, turning messy business problems into clear, repeatable analytical workflows. Also a Graduate Teaching & Learning Fellow (SEP) and Vice Chair of Graduate Student Recruitment Leadership.",
+    tags: ["Python", "Excel", "Data analysis", "Mentoring"],
   },
   {
     role: "Software Engineer",
     org: "HCL Technologies",
-    period: "Enterprise delivery",
+    period: "3 years",
+    location: "Bengaluru, India",
     body: "Built and supported enterprise applications with cross-functional teams and stakeholder-facing releases. Learned what it takes to ship inside a customer's constraints: their data, their review process, their deadlines.",
     tags: [".NET", "APIs", "SQL", "EF Core", "UAT"],
   },
+];
+
+/** Awards and programs shown under experience and on /resume. */
+export const recognition = [
+  { title: "1st place, 84.51° Case Competition", detail: "Kroger e-commerce & omnichannel growth strategy", year: "2026" },
+  { title: "2nd place, Nucor × UC Lindner SQL Hackathon", detail: "Tied operational performance to financial impact", year: "2026" },
+  { title: "Kao Data Hackathon", detail: "Measured promotion lift at Walmart Mexico against clean baselines", year: "2026" },
+  { title: "Cintrifuse Startup Fellow", detail: "Embedded at Next Signal for the summer", year: "2026" },
+  { title: "Strategic Leadership Fellow, STRIPE", detail: "Dalziel Institute", year: "2026" },
 ];
 
 /**
@@ -220,11 +258,12 @@ export const experience = [
  * Keep each item short and true.
  */
 export const now = {
-  updated: "2026-12-02",
+  updated: "2026-12-03",
   sections: [
     {
       title: "Building",
       items: [
+        "RAG tools and AI enablement at Nucor, as an AI/ML Analyst on the Emerging AI & Tech team.",
         "This site and its journal, as a place to log what I build and learn in public.",
         "Small LLM prototypes with evals written first, so I can tell whether a change actually helped.",
       ],
@@ -232,6 +271,7 @@ export const now = {
     {
       title: "Learning",
       items: [
+        "Designing Data-Intensive Applications by Martin Kleppmann, one chapter a week.",
         "Retrieval, tool use and agent patterns, and how they fail in production.",
         "Eval design: turning a fuzzy “is this answer good?” into checks that run in CI.",
       ],
@@ -256,5 +296,11 @@ export const education = [
     org: "University of Cincinnati",
     period: "Expected Dec 2026",
     detail: "Generative AI · Data warehousing & BI · Big data integration · Data mining · Data visualization",
+  },
+  {
+    degree: "Graduate Certificate, Data Analytics",
+    org: "University of Cincinnati",
+    period: "Aug 2025 – Dec 2026",
+    detail: "SQL · Database modeling · Analytics",
   },
 ];

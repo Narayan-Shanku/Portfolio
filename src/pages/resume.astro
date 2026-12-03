@@ -1,7 +1,7 @@
 ---
 import { url } from "../lib/url";
 import Base from "../layouts/Base.astro";
-import { site, socials, experience, education, projects, toolbox } from "../data/site";
+import { site, socials, experience, education, projects, toolbox, recognition } from "../data/site";
 const links = socials.filter((s) => s.label !== "Email");
 ---
 
@@ -32,14 +32,14 @@ const links = socials.filter((s) => s.label !== "Email");
       <section class="mt-8">
         <h2 class="label mb-4">Experience</h2>
         <div class="space-y-6">
-          {experience.filter((e) => !e.role.startsWith("MS")).map((e) => (
+          {experience.map((e) => (
             <div class="break-inside-avoid">
               <div class="flex flex-wrap items-baseline justify-between gap-x-4">
                 <h3 class="font-semibold">{e.role} <span class="font-normal text-muted">· {e.org}</span></h3>
-                <p class="font-mono text-xs text-faint">{e.period}</p>
+                <p class="font-mono text-xs text-faint">{e.period}{e.location && ` · ${e.location}`}</p>
               </div>
               <p class="mt-1.5 text-[0.95rem] text-muted text-pretty">{e.body}</p>
-              <p class="mt-1.5 font-mono text-xs text-faint">{e.tags.join(" · ")}</p>
+              <p class="mt-1.5 font-mono text-xs text-faint print:hidden">{e.tags.join(" · ")}</p>
             </div>
           ))}
         </div>
@@ -54,8 +54,8 @@ const links = socials.filter((s) => s.label !== "Email");
                 <h3 class="font-semibold">{p.title} <span class="font-normal text-muted">· {p.category}</span></h3>
                 {p.links[0] && <a href={p.links[0].href} class="font-mono text-xs text-faint link-underline print:hidden">{p.links[0].label} ↗</a>}
               </div>
-              <p class="mt-1 text-[0.95rem] text-muted text-pretty">{p.summary} {p.outcome}</p>
-              <p class="mt-1 font-mono text-xs text-faint">{p.stack.join(" · ")}</p>
+              <p class="mt-1 text-[0.95rem] text-muted text-pretty">{p.summary}</p>
+              <p class="mt-1 font-mono text-xs text-faint print:hidden">{p.stack.join(" · ")}</p>
             </div>
           ))}
         </div>
@@ -63,6 +63,7 @@ const links = socials.filter((s) => s.label !== "Email");
 
       <section class="mt-8">
         <h2 class="label mb-4">Education</h2>
+        <div class="space-y-4">
         {education.map((e) => (
           <div class="break-inside-avoid">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -72,6 +73,19 @@ const links = socials.filter((s) => s.label !== "Email");
             <p class="mt-1 text-[0.95rem] text-muted">{e.detail}</p>
           </div>
         ))}
+        </div>
+      </section>
+
+      <section class="mt-8">
+        <h2 class="label mb-4">Recognition</h2>
+        <ul class="space-y-1.5 text-[0.95rem]">
+          {recognition.map((r) => (
+            <li class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <span><span class="font-medium">{r.title}</span> <span class="text-muted">· {r.detail}</span></span>
+              <span class="font-mono text-xs text-faint">{r.year}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section class="mt-8">
