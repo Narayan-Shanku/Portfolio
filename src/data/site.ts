@@ -34,6 +34,8 @@ export const socials = [
 export const hero = {
   kicker: "AI Engineer · Forward Deployed Engineer",
   headline: "I ship AI into the messy middle of real workflows.",
+  // Words in the headline that get the highlighter treatment.
+  highlight: "messy middle",
   lede:
     "I sit with the people doing the work, find the step that is actually broken, and build the LLM system that fixes it: integrated with their data, evaluated like software, and deployed where they already work.",
 };

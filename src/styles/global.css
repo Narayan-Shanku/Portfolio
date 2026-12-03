@@ -7,19 +7,31 @@
 
 /* ---------- Tokens ---------- */
 :root {
-  --bg: #f7f6f2;
-  --bg-elev: #ffffff;
-  --bg-sunken: #efede6;
-  --fg: #16181d;
-  --fg-muted: #5a5f6b;
-  --fg-faint: #63676f;
-  --line: #e2dfd6;
-  --line-strong: #cfcbbf;
+  --bg: #f3efe6;
+  --bg-elev: #fffcf6;
+  --bg-sunken: #ebe5d8;
+  --fg: #1a1611;
+  --fg-muted: #574f45;
+  --fg-faint: #6b6257;
+  --line: #ddd4c3;
+  --line-strong: #bfb39d;
   --accent: #c2410c;
   --accent-fg: #ffffff;
-  --accent-soft: #fbe7dc;
+  --accent-soft: #fdd9c2;
   --ok: #15803d;
-  --grid: rgb(22 24 29 / 0.045);
+  --grid: rgb(26 22 17 / 0.06);
+  /* character */
+  --ink: #1a1611;
+  --card-border: #2a241c;
+  --card-shadow: 3px 3px 0 0 #1a1611;
+  --card-shadow-hover: 5px 5px 0 0 #c2410c;
+  --highlight: #ffc9a3;
+  --dots: rgb(26 22 17 / 0.11);
+  --grain-opacity: 0.2;
+  --hue-1: #c2410c;
+  --hue-2: #0f766e;
+  --hue-3: #1d4ed8;
+  --hue-4: #7c3aed;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -36,6 +48,17 @@
   --accent-soft: #2a160b;
   --ok: #4ade80;
   --grid: rgb(232 233 236 / 0.035);
+  --ink: #e8e9ec;
+  --card-border: var(--line);
+  --card-shadow: none;
+  --card-shadow-hover: 0 0 0 1px var(--line-strong);
+  --highlight: transparent;
+  --dots: transparent;
+  --grain-opacity: 0;
+  --hue-1: #ff8a4c;
+  --hue-2: #2dd4bf;
+  --hue-3: #60a5fa;
+  --hue-4: #a78bfa;
   color-scheme: dark;
 }
 
@@ -54,6 +77,11 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-ok: var(--ok);
+  --color-ink: var(--ink);
+  --color-hue-1: var(--hue-1);
+  --color-hue-2: var(--hue-2);
+  --color-hue-3: var(--hue-3);
+  --color-hue-4: var(--hue-4);
 }
 
 /* ---------- Base ---------- */
@@ -68,9 +96,23 @@
     scroll-padding-top: 5rem;
   }
   body {
-    background: var(--bg);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dots) 1px, transparent 1.2px);
+    background-size: 22px 22px;
     min-height: 100dvh;
     overflow-x: clip;
+    position: relative;
+  }
+  /* Fine paper grain (light theme only; opacity is 0 in dark) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   ::selection {
     background: var(--accent);
@@ -116,8 +158,41 @@
 }
 @utility card {
   background: var(--bg-elev);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: 1rem;
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+@utility card-lift {
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--card-shadow-hover);
+  }
+}
+/* Highlighter swipe behind key words */
+@utility hl {
+  background-image: linear-gradient(100deg, transparent 0.12em, var(--highlight) 0.12em, var(--highlight) 100%);
+  background-size: 100% 0.42em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  padding: 0 0.06em;
+  :root[data-theme="dark"] & { color: var(--accent); background: none; }
+}
+/* Force the dark palette inside an element (terminal card, footer) in either theme */
+@utility theme-dark {
+  --bg: #0b0c0f;
+  --bg-elev: #121419;
+  --bg-sunken: #16181d;
+  --fg: #e8e9ec;
+  --fg-muted: #a3a8b3;
+  --fg-faint: #8a8f9a;
+  --line: #2a2d36;
+  --line-strong: #3a3e4a;
+  --accent: #ff8a4c;
+  --accent-fg: #160a04;
+  --ok: #4ade80;
+  --card-border: #2a2d36;
+  color: var(--fg);
 }
 @utility link-underline {
   text-decoration: underline;
@@ -212,7 +287,7 @@
 .astro-code,
 .astro-code span {
   color: var(--shiki-light);
-  background-color: var(--bg-elev) !important;
+  background-color: #ffffff !important;
 }
 [data-theme="dark"] .astro-code { background-color: var(--bg-sunken) !important; }
 .astro-code span { background-color: transparent !important; }
