@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import PostRow from "../components/PostRow.astro";
 import ContactForm from "../components/ContactForm.astro";
-import portrait from "../assets/portrait.jpg";
+import portrait from "../assets/portrait.png";
 import { site, socials, hero, loop, proof, projects, toolbox, experience } from "../data/site";
 import { getPosts } from "../lib/journal";
 
@@ -175,7 +175,7 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
     <div class="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
       <div data-reveal>
         <p class="label mb-3"><span class="text-accent">04</span> / About</p>
-        <Image src={portrait} alt="Portrait of Narayan Shanku" widths={[320, 640]} sizes="(min-width: 1024px) 320px, 70vw" class="card aspect-square w-full max-w-xs -rotate-[1.5deg] !rounded-md border-[10px] !border-elev object-cover outline outline-1 outline-[var(--card-border)]" loading="lazy" />
+        <Image src={portrait} alt="Portrait of Narayan Shanku" widths={[320, 400]} sizes="(min-width: 1024px) 320px, 70vw" class="card aspect-square w-full max-w-xs -rotate-[1.5deg] !rounded-md border-[10px] !border-elev object-cover outline outline-1 outline-[var(--card-border)]" loading="lazy" />
         <div class="mt-6 max-w-sm space-y-4 text-muted text-pretty">
           <p>
             I started in enterprise software, shipping .NET services and SQL systems for clients, then went deep on data:
