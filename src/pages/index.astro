@@ -5,6 +5,7 @@ import Base from "../layouts/Base.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import PostRow from "../components/PostRow.astro";
 import ContactForm from "../components/ContactForm.astro";
+import PaperArt from "../components/PaperArt.astro";
 import portrait from "../assets/portrait.png";
 import { site, socials, hero, loop, proof, projects, toolbox, experience, education, recognition } from "../data/site";
 import { getPosts } from "../lib/journal";
@@ -19,8 +20,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
 
 <Base>
   <!-- HERO -->
-  <section class="relative overflow-hidden border-b border-line">
-    <div class="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"></div>
+  <section class="relative overflow-hidden">
+    <PaperArt variant="waves" />
     <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[46rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl"></div>
 
     <div class="relative mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
@@ -45,8 +46,10 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
         </div>
       </div>
 
-      <!-- Profile-as-code card -->
-      <div class="card theme-dark overflow-hidden shadow-2xl shadow-black/10 lg:rotate-[0.6deg]" aria-label="Profile summary">
+      <!-- Profile-as-code card, on a papercut sun -->
+      <div class="relative min-w-0">
+      <div class="pointer-events-none absolute -right-16 -top-24 hidden size-[26rem] sm:block [&>svg]:size-full" aria-hidden="true"><PaperArt variant="sun" /></div>
+      <div class="card theme-dark relative overflow-hidden shadow-2xl shadow-black/10 lg:rotate-[0.6deg]" aria-label="Profile summary">
         <div class="flex items-center gap-2 border-b border-line bg-sunken px-4 py-3">
           <span class="size-2.5 rounded-full bg-line-strong"></span>
           <span class="size-2.5 rounded-full bg-line-strong"></span>
@@ -63,9 +66,10 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
 {"}"};
 <span class="text-faint">// currently: building in public</span><span class="caret"></span></code></pre>
       </div>
+      </div>
     </div>
 
-    <div class="relative mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+    <div class="relative mx-auto max-w-6xl px-4 pb-36 sm:px-6 sm:pb-52">
       <dl class="card grid gap-px overflow-hidden !bg-line sm:grid-cols-3">
         {proof.map((p) => (
           <div class="flex flex-col bg-elev px-5 py-4">

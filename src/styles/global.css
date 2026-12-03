@@ -32,6 +32,16 @@
   --hue-2: #0f766e;
   --hue-3: #1d4ed8;
   --hue-4: #7c3aed;
+  /* papercut layers (back → front) */
+  --paper-1: #eadfcb;
+  --paper-2: #e4d4bb;
+  --paper-3: #f2c8a8;
+  --paper-4: #e9a67c;
+  --paper-5: #f3efe6;
+  --paper-sun-1: #f6d9c2;
+  --paper-sun-2: #f0b48c;
+  --paper-sun-3: #e07a45;
+  --paper-shadow: rgb(74 52 30 / 0.22);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -59,6 +69,15 @@
   --hue-2: #2dd4bf;
   --hue-3: #60a5fa;
   --hue-4: #a78bfa;
+  --paper-1: #14161b;
+  --paper-2: #181b21;
+  --paper-3: #2a1a12;
+  --paper-4: #3a2114;
+  --paper-5: #0b0c0f;
+  --paper-sun-1: #1a1d24;
+  --paper-sun-2: #2b1b12;
+  --paper-sun-3: #4a2614;
+  --paper-shadow: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 

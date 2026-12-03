@@ -1,10 +1,12 @@
 ---
+import PaperArt from "./PaperArt.astro";
 import { url } from "../lib/url";
 import { site, socials } from "../data/site";
 const year = new Date().getFullYear();
 ---
 
-<footer class="theme-dark mt-24 border-t border-line bg-bg">
+<footer class="theme-dark relative mt-36 bg-[#0b0c0f]">
+  <PaperArt variant="edge" />
   <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
     <p>© {year} {site.name}. Built with Astro, deployed by GitHub Actions.</p>
     <ul class="flex flex-wrap gap-x-5 gap-y-2">
