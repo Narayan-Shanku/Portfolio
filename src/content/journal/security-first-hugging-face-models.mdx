@@ -1,10 +1,10 @@
 ---
 title: "Security first, then the model: vetting Hugging Face models before they touch my machine"
 description: "Downloading an open model can mean running a stranger's code. Here's the lightweight, security-first checklist I use before loading anything locally."
-date: 2026-12-02
+date: 2026-12-03
 kind: essay
 tags: ["security", "llm", "hugging-face", "mlops"]
-draft: true
+draft: false
 ---
 
 Open models are one `from_pretrained()` away. That convenience hides something easy to forget: **loading a model file can execute code**. As more teams run models locally, on laptops, in notebooks, inside CI, a model repo is turning into a supply-chain entry point, just like an npm package or a Docker image.
