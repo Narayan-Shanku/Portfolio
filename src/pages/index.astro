@@ -6,6 +6,7 @@ import SectionHeading from "../components/SectionHeading.astro";
 import PostRow from "../components/PostRow.astro";
 import ContactForm from "../components/ContactForm.astro";
 import PaperArt from "../components/PaperArt.astro";
+import PaperBits from "../components/PaperBits.astro";
 import portrait from "../assets/portrait.png";
 import { site, socials, hero, loop, proof, projects, toolbox, experience, education, recognition } from "../data/site";
 import { getPosts } from "../lib/journal";
@@ -82,7 +83,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
   </section>
 
   <!-- APPROACH -->
-  <section id="approach" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+  <section id="approach" class="relative isolate mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+    <PaperBits preset="approach" />
     <SectionHeading
       index="01"
       eyebrow="Approach"
@@ -101,7 +103,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
   </section>
 
   <!-- WORK -->
-  <section id="work" class="scroll-mt-20 border-y border-line bg-sunken/60">
+  <section id="work" class="relative isolate scroll-mt-20 border-y border-line bg-sunken/60">
+    <PaperBits preset="work" />
     <div class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
       <SectionHeading
         index="02"
@@ -154,7 +157,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
   </section>
 
   <!-- TOOLBOX -->
-  <section id="toolbox" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+  <section id="toolbox" class="relative isolate mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+    <PaperBits preset="toolbox" />
     <SectionHeading
       index="03"
       eyebrow="Toolbox"
@@ -175,7 +179,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
   </section>
 
   <!-- ABOUT + EXPERIENCE -->
-  <section id="about" class="scroll-mt-20 border-y border-line bg-sunken/60">
+  <section id="about" class="relative isolate scroll-mt-20 border-y border-line bg-sunken/60">
+    <PaperBits preset="about" />
     <div class="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
       <div data-reveal class="lg:sticky lg:top-24 lg:self-start">
         <p class="label mb-3"><span class="text-accent">04</span> / About</p>
@@ -233,7 +238,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
   </section>
 
   <!-- JOURNAL -->
-  <section id="journal" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+  <section id="journal" class="relative isolate mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+    <PaperBits preset="journal" />
     <div class="flex flex-wrap items-end justify-between gap-4">
       <SectionHeading
         index="05"
@@ -249,7 +255,8 @@ const groupHue = ["bg-hue-1", "bg-hue-2", "bg-hue-3", "bg-hue-4"];
   </section>
 
   <!-- CONTACT -->
-  <section id="contact" class="scroll-mt-20 border-t border-line bg-sunken/60">
+  <section id="contact" class="relative isolate scroll-mt-20 border-t border-line bg-sunken/60">
+    <PaperBits preset="contact" />
     <div class="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
       <div data-reveal>
         <p class="label mb-3"><span class="text-accent">06</span> / Contact</p>

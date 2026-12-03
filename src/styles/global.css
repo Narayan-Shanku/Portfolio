@@ -42,6 +42,8 @@
   --paper-sun-2: #f0b48c;
   --paper-sun-3: #e07a45;
   --paper-shadow: rgb(74 52 30 / 0.22);
+  --bit-teal: #a9d3c8;
+  --bit-blue: #bccbe8;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -78,6 +80,8 @@
   --paper-sun-2: #2b1b12;
   --paper-sun-3: #4a2614;
   --paper-shadow: rgb(0 0 0 / 0.55);
+  --bit-teal: #143530;
+  --bit-blue: #1a2438;
   color-scheme: dark;
 }
 
@@ -113,6 +117,7 @@
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+    overflow-x: clip;
   }
   body {
     background-color: var(--bg);
@@ -330,4 +335,18 @@
   .resume .space-y-5 > * + * { margin-top: 0.7rem !important; }
   a { text-decoration: none !important; }
   @page { margin: 14mm 16mm; }
+}
+
+/* ---------- Floating paper pieces ---------- */
+.paper-bit {
+  transform: rotate(var(--r));
+  filter: drop-shadow(1px 3px 3px var(--paper-shadow));
+  animation: paper-float var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes paper-float {
+  from { transform: translateY(0) rotate(var(--r)); }
+  to { transform: translateY(-12px) rotate(calc(var(--r) + 6deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-bit { animation: none !important; }
 }
